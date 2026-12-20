@@ -1,0 +1,994 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Channel Routing Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+:root{--bg:#eef0f5;--panel:#fff;--ink:#172033;--mute:#687287;--line:#dde1ea;--soft:#f5f6fa;--accent:#2f5bd8;--accent-ink:#fff;--good:#14946b;--warn:#c9741f;--bad:#d43d3d;--head:#14213d;
+  --cv:#fbfbfd;--cv-grid:#dfe3ec;--cv-rail:#14213d;--cv-via:#151a24;--cv-lab:#6b7280;--cv-band:rgba(47,91,216,.09);--d1:#9dbbe8;--d2:#e07a2e;--shadow:0 1px 2px rgba(20,33,61,.06),0 4px 16px rgba(20,33,61,.05)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#10131a;--panel:#191d27;--ink:#e6e9f1;--mute:#98a1b5;--line:#2c3242;--soft:#20242f;--accent:#6f93ff;--accent-ink:#0b1020;--good:#3ccf9a;--warn:#f0a050;--bad:#ff6b6b;--head:#0c1427;
+  --cv:#151924;--cv-grid:#2a3040;--cv-rail:#c4cde3;--cv-via:#f2f4fa;--cv-lab:#98a1b5;--cv-band:rgba(111,147,255,.12);--d1:#3d5d93;--d2:#f0a050;--shadow:none}}
+:root[data-theme=dark]{--bg:#10131a;--panel:#191d27;--ink:#e6e9f1;--mute:#98a1b5;--line:#2c3242;--soft:#20242f;--accent:#6f93ff;--accent-ink:#0b1020;--good:#3ccf9a;--warn:#f0a050;--bad:#ff6b6b;--head:#0c1427;
+  --cv:#151924;--cv-grid:#2a3040;--cv-rail:#c4cde3;--cv-via:#f2f4fa;--cv-lab:#98a1b5;--cv-band:rgba(111,147,255,.12);--d1:#3d5d93;--d2:#f0a050;--shadow:none}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Be Vietnam Pro",system-ui,"Segoe UI",sans-serif}
+button,input{font:inherit;color:inherit}
+.mono{font-family:"JetBrains Mono",Consolas,monospace}
+header{display:flex;align-items:center;gap:14px;padding:16px 20px 6px;max-width:1500px;margin:0 auto}
+.logo{width:38px;height:38px;border-radius:10px;background:var(--head);display:grid;place-items:center;flex:none}
+header h1{margin:0;font-size:19px;font-weight:800;letter-spacing:-.01em}
+header p{margin:1px 0 0;color:var(--mute);font-size:13px}
+header .sp{flex:1}
+.app{display:grid;grid-template-columns:340px minmax(0,1fr);gap:16px;padding:10px 20px 24px;max-width:1500px;margin:0 auto;align-items:start}
+@media (max-width:980px){.app{grid-template-columns:minmax(0,1fr);padding:8px 12px 20px}header{padding:12px 12px 4px}}
+aside{display:flex;flex-direction:column;gap:16px}
+@media (min-width:981px){aside{position:sticky;top:12px}}
+main{display:flex;flex-direction:column;gap:16px;min-width:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:var(--shadow);min-width:0}
+h2{font-size:12px;margin:0 0 10px;color:var(--mute);font-weight:700;text-transform:uppercase;letter-spacing:.08em;display:flex;align-items:center;gap:8px}
+h2 small{font-weight:500;text-transform:none;letter-spacing:0}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:3px;margin-bottom:12px}
+.seg button{border:0;background:none;padding:7px;border-radius:7px;cursor:pointer;color:var(--mute);font-weight:600}
+.seg button.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+label{display:flex;flex-direction:column;gap:4px;color:var(--mute);font-size:12px;font-weight:500}
+label+label{margin-top:10px}
+input{padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--soft);width:100%;min-width:0}
+input:focus{outline:2px solid color-mix(in srgb,var(--accent) 45%,transparent);outline-offset:0;border-color:var(--accent)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid2 label+label{margin-top:0}
+.btns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.btn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:9px;padding:9px 14px;cursor:pointer;font-weight:600;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn.wide{flex:1;justify-content:center}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.ghost:hover:not(:disabled){background:var(--soft)}
+.btn.icon{padding:8px 10px;min-width:36px;justify-content:center}
+.btn:disabled{opacity:.45;cursor:default}
+.hint{color:var(--mute);font-size:12px;margin:8px 0 0}
+dl{display:grid;grid-template-columns:1fr auto;gap:6px 12px;margin:0;font-variant-numeric:tabular-nums}
+dt{color:var(--mute)} dd{margin:0;font-weight:700;text-align:right}
+#vcg{width:100%;height:auto;display:block}
+#vcg .n{cursor:pointer;transition:opacity .15s}
+#vcg .e{transition:opacity .15s}
+#vcg.f .n:not(.on),#vcg.f .e:not(.on){opacity:.18}
+.status{display:flex;gap:10px;align-items:flex-start;padding:11px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow)}
+.status::before{content:"";flex:none;width:10px;height:10px;border-radius:50%;margin-top:6px;background:var(--good)}
+.status.busy::before{background:var(--accent);animation:pulse 1s infinite}
+.status.err{border-color:color-mix(in srgb,var(--bad) 50%,var(--line));color:var(--bad)}
+.status.err::before{background:var(--bad)}
+@keyframes pulse{50%{opacity:.25}}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+@media (max-width:1100px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:700px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.layer-bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:8px 12px;background:var(--soft);border:1px solid var(--line);border-radius:10px;margin-top:10px}
+.layer-group{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.layer-title{font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.layer-chk{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--ink);cursor:pointer;user-select:none}
+.layer-chk input{width:auto;margin:0;accent-color:var(--accent)}
+.layer-dot{width:10px;height:10px;border-radius:2px;display:inline-block}
+.layer-dot.m1{background:#2563eb}
+.layer-dot.m2{background:#ea580c}
+.layer-dot.via{background:var(--head);box-shadow:inset 0 0 0 1px rgba(255,255,255,0.4)}
+.seg-sm{margin-bottom:0}
+.seg-sm button{padding:4px 9px;font-size:12px}
+#inspCard .insp-row{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed var(--line);font-size:12.5px}
+#inspCard .insp-row:last-child{border-bottom:0}
+#inspCard .insp-lbl{color:var(--mute)}
+#inspCard .insp-val{font-weight:700;text-align:right}
+#inspCard .insp-block{margin-top:8px}
+#inspCard .insp-title{font-size:11.5px;font-weight:700;color:var(--mute);text-transform:uppercase;margin-bottom:4px}
+#inspCard .badge-list{display:flex;flex-wrap:wrap;gap:4px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:var(--shadow)}
+.kpi b{display:block;font-size:30px;line-height:1.1;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.kpi span{color:var(--mute);font-size:12px;font-weight:600}
+.kpi em{display:inline-block;margin-top:4px;font-style:normal;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--soft);color:var(--mute)}
+.kpi em.good{background:color-mix(in srgb,var(--good) 15%,transparent);color:var(--good)}
+.kpi em.warn{background:color-mix(in srgb,var(--warn) 15%,transparent);color:var(--warn)}
+.kpi.main{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.kpi.main b{color:var(--accent)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bar .grow{flex:1;min-width:120px;display:flex;align-items:center;gap:10px}
+input[type=range]{flex:1;padding:0;accent-color:var(--accent);background:none;border:0}
+#stepLbl{font-variant-numeric:tabular-nums;color:var(--mute);font-weight:600;min-width:74px;text-align:right}
+.sep{width:1px;height:26px;background:var(--line);margin:0 2px}
+@media (max-width:700px){.sep{display:none}.bar .grow{order:9;flex-basis:100%}}
+#narr{margin:12px 0 0;min-height:30px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-weight:500}
+.wrap{position:relative;overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--cv);margin-top:10px;max-height:72vh}
+canvas{display:block;margin:0 auto}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 6px;border-radius:99px;border:1px solid var(--line);background:var(--soft);font-size:12.5px;font-weight:600;cursor:pointer;color:var(--ink)}
+.chip i{width:12px;height:12px;border-radius:4px;display:block}
+.chip.on{border-color:var(--ink);background:var(--panel)}
+.tag{display:inline-flex;align-items:center;gap:5px;padding:2px 9px 2px 5px;border-radius:99px;background:var(--soft);border:1px solid var(--line);font-size:12.5px;font-weight:700}
+.tag i{width:10px;height:10px;border-radius:3px;display:block}
+#tip{position:fixed;pointer-events:none;z-index:9;background:var(--head);color:#fff;font-size:12.5px;line-height:1.45;padding:7px 10px;border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.25);max-width:280px}
+#tip b{font-weight:700}
+.tw{overflow-x:auto}
+table{border-collapse:separate;border-spacing:0;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:9px 12px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child,td.note{text-align:left}
+thead th{color:var(--mute);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;background:var(--soft)}
+thead th:first-child{border-top-left-radius:8px} thead th:last-child{border-top-right-radius:8px}
+tbody tr[data-i]{cursor:pointer}
+tbody tr[data-i]:hover td{background:color-mix(in srgb,var(--accent) 6%,transparent)}
+tr.sel td{background:color-mix(in srgb,var(--accent) 12%,transparent)!important}
+tr.sel td:first-child{box-shadow:inset 3px 0 var(--accent)}
+td.note{color:var(--mute);white-space:normal;min-width:180px}
+.tk{display:inline-flex;align-items:center;gap:8px;justify-content:flex-end}
+.tk s{display:inline-block;height:8px;border-radius:4px;background:var(--line);text-decoration:none}
+tr.best .tk s{background:var(--good)}
+.pill{font-size:11px;font-weight:700;padding:1px 7px;border-radius:99px;background:color-mix(in srgb,var(--good) 15%,transparent);color:var(--good);margin-left:6px}
+kbd{font:600 11px "JetBrains Mono",monospace;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:var(--soft)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-linecap="round"><path d="M2 4h20M2 20h20" stroke="#c4cde3" stroke-width="1.6"/><path d="M6 4v6h12V4" stroke="#e8594f" stroke-width="2.2"/><path d="M9 20v-6h9v6" stroke="#4fb3ff" stroke-width="2.2"/></svg></div>
+  <div><h1>Channel Routing Studio</h1><p>Định tuyến kênh 2 lớp Manhattan · 4 thuật toán · Assignment 5</p></div>
+  <div class="sp"></div>
+  <button class="btn ghost icon" id="theme" title="Đổi giao diện sáng / tối">◐</button>
+</header>
+
+<div class="app">
+<aside>
+  <div class="card">
+    <div class="seg"><button class="on" data-p="manual">Nhập netlist</button><button data-p="random">Ngẫu nhiên</button></div>
+    <div id="pManual">
+      <label>TOP · nhãn net theo cột (0 = không nối)<input class="mono" id="top" value="0, 1, 6, 1, 2, 3, 5" spellcheck="false"></label>
+      <label>BOT<input class="mono" id="bot" value="6, 3, 5, 4, 0, 2, 4" spellcheck="false"></label>
+      <div class="btns"><button class="btn wide" id="route">Định tuyến</button><button class="btn ghost" id="orig" title="TOP = [0,1,6,1,2,3,5], BOT = [6,3,5,4,0,2,4]">Bài gốc</button></div>
+    </div>
+    <div id="pRandom" hidden>
+      <div class="grid2">
+        <label style="grid-column:1/-1">Số net (1 – 5000)<input type="number" id="nets" value="30" min="1" max="5000"></label>
+        <label title="Để trống: tự tính từ số net, số chân và độ đầy">Số cột<input type="number" id="n" placeholder="tự động" min="2" max="20000"></label>
+        <label title="Số chân tối đa của một net">Chân / net tối đa<input type="number" id="maxTerm" value="4" min="2" max="12"></label>
+        <label title="Một net trải dài tối đa bao nhiêu cột">Độ dài net tối đa<input type="number" id="maxSpan" value="12" min="1" max="500"></label>
+        <label title="Tỉ lệ chân có nối">Độ đầy (%)<input type="number" id="fill" value="85" min="10" max="100"></label>
+        <label>Seed<input type="number" id="seed" value="1"></label>
+      </div>
+      <div class="btns"><button class="btn wide" id="gen">Tạo &amp; định tuyến</button><button class="btn ghost" id="dice" title="Giữ số net, đặt lại vị trí các chân ngẫu nhiên (đổi seed)">🎲 Random vị trí</button></div>
+      <p class="hint">Các chân của mỗi net được đặt ngẫu nhiên lên TOP/BOT. Ô số cột để trống thì trang tự tính cho vừa số net.</p>
+    </div>
+    <label style="margin-top:12px" title="Thời gian cho bước chạy lặp (A3)">Thời gian chạy lặp A3 (giây)<input type="number" id="time" value="1" min="0" step="0.5"></label>
+  </div>
+
+  <div class="card" id="netCard" hidden>
+    <h2>Netlist</h2>
+    <dl><dt>Số cột</dt><dd id="sN"></dd><dt>Số net</dt><dd id="sNets"></dd><dt>Mật độ lớn nhất</dt><dd id="sD"></dd><dt>Chuỗi VCG dài nhất</dt><dd id="sV"></dd></dl>
+    <p class="hint">Mật độ lớn nhất và chuỗi VCG dài nhất là hai cận dưới của số track.</p>
+  </div>
+
+  <div class="card" id="vcgCard" hidden>
+    <h2>Đồ thị ràng buộc dọc <small>(VCG)</small></h2>
+    <svg id="vcg" viewBox="0 0 320 200"></svg>
+    <p class="hint">Mũi tên a → b: net a phải nằm trên net b. Rê chuột lên một net để làm nổi nó trên kênh.</p>
+  </div>
+
+  <div class="card" id="inspCard" hidden>
+    <h2>Chi tiết Net &amp; Xung đột <small id="inspNetId"></small></h2>
+    <div id="inspBody"></div>
+    <p class="hint">Bấm một net ở chú thích hoặc VCG để ghim thông tin chi tiết.</p>
+  </div>
+</aside>
+
+<main>
+  <div class="status busy" id="status">Đang khởi động…</div>
+
+  <div class="kpis">
+    <div class="kpi main"><span>Số track</span><b id="kT">–</b><em id="kTb">–</em></div>
+    <div class="kpi"><span>Số via</span><b id="kV">–</b><em id="kVb">–</em></div>
+    <div class="kpi"><span>Chiều dài dây (TWL)</span><b id="kWL">–</b><em id="kWLb">–</em></div>
+    <div class="kpi"><span>Cận dưới (mật độ)</span><b id="kD">–</b><em id="kDb">–</em></div>
+    <div class="kpi"><span>Dogleg</span><b id="kG">–</b><em id="kGb">–</em></div>
+  </div>
+
+  <div class="card">
+    <h2>Kết quả định tuyến <small id="algName"></small></h2>
+    <div class="bar">
+      <button class="btn" id="play" disabled title="Phím Space">▶ Phát</button>
+      <button class="btn ghost icon" id="prev" disabled title="Phím ←">‹</button>
+      <button class="btn ghost icon" id="next" disabled title="Phím →">›</button>
+      <div class="grow"><input type="range" id="step" min="0" max="0" value="0" disabled><span id="stepLbl">0 / 0 track</span></div>
+      <span class="sep"></span>
+      <button class="btn ghost icon" id="zout" disabled title="Thu nhỏ">−</button>
+      <button class="btn ghost" id="zfit" disabled title="Vừa khung">Vừa khung</button>
+      <button class="btn ghost icon" id="zin" disabled title="Phóng to">+</button>
+      <span class="sep"></span>
+      <button class="btn ghost" id="svgBtn" disabled title="Xuất đồ họa vector SVG sắc nét">SVG</button>
+      <button class="btn ghost" id="png" disabled>PNG</button>
+      <button class="btn ghost" id="csv" disabled>CSV</button>
+    </div>
+    <div class="layer-bar">
+      <div class="layer-group">
+        <span class="layer-title">Lớp:</span>
+        <label class="layer-chk"><input type="checkbox" id="chkM1" checked> <span class="layer-dot m1"></span>M1 (Ngang/Trunk)</label>
+        <label class="layer-chk"><input type="checkbox" id="chkM2" checked> <span class="layer-dot m2"></span>M2 (Dọc/Branch)</label>
+        <label class="layer-chk"><input type="checkbox" id="chkVias" checked> <span class="layer-dot via"></span>Via</label>
+        <label class="layer-chk"><input type="checkbox" id="chkDensity" checked> Mật độ rãnh</label>
+      </div>
+      <div class="layer-group">
+        <span class="layer-title">Chế độ màu:</span>
+        <div class="seg seg-sm">
+          <button class="on" id="colNet">Theo Net</button>
+          <button id="colLayer">Theo Layer (M1/M2)</button>
+        </div>
+      </div>
+    </div>
+    <div id="narr"></div>
+    <div class="wrap" id="wrap"><canvas id="cv" width="600" height="60"></canvas></div>
+    <div class="legend" id="legend"></div>
+    <p class="hint" id="cvHint">Rê chuột lên kênh để xem net, cột, track · bấm một net ở chú thích để giữ nổi bật · <kbd>←</kbd> <kbd>→</kbd> từng track, <kbd>Space</kbd> phát / dừng.</p>
+  </div>
+
+  <div class="card">
+    <h2>So sánh thuật toán <small>· bấm một dòng để xem lời giải của nó</small></h2>
+    <div class="tw"><table id="tbl">
+      <thead><tr><th>Thuật toán</th><th>Tracks</th><th>Vias</th><th>Doglegs</th><th>Thời gian (ms)</th><th>Ghi chú</th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+  </div>
+</main>
+</div>
+<div id="tip" hidden></div>
+
+<script id="core">
+// ---------- core (no DOM) ----------
+// Channel routing, 2-layer Manhattan model. Columns 0..n-1, tracks 1..T (track 1 = bottom).
+// A net is cut into "items" (trunk pieces): one per net (no doglegs), or one per pair of neighbouring terminal columns
+// (doglegs at the net's own terminals). Each item gets a track; branches and vias follow from that.
+function rng(seed) {                      // mulberry32
+  let a = seed >>> 0;
+  return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+}
+const ORIGINAL = { top: [0, 1, 6, 1, 2, 3, 5], bot: [6, 3, 5, 4, 0, 2, 4] };
+
+// Random netlist with an acyclic vertical constraint graph: every net gets a random rank, and in a column whose two
+// terminals belong to different nets the net with the higher rank is put on top.
+// want > 0: place exactly that many nets at random positions (fewer only if the channel is too full).
+function generate(n, seed, maxTerm, maxSpan, fill, want = 0) {
+  const rnd = rng(seed), top = new Int32Array(n), bot = new Int32Array(n), ri = (a, b) => a + (rnd() * (b - a + 1) | 0);
+  let net = 0, free = 2 * n, fails = 0;
+  while ((want ? net < want : free > 2 * n * (1 - fill)) && fails < (want ? 5000 : 200)) {
+    const k = ri(2, maxTerm), s = ri(0, n - 1), e = Math.min(n - 1, s + ri(1, maxSpan)), slots = [];
+    for (let c = s; c <= e; c++) { if (!top[c]) slots.push(c * 2); if (!bot[c]) slots.push(c * 2 + 1); }
+    if (slots.length < k) { fails++; continue; }
+    fails = 0; net++;
+    for (let i = 0; i < k; i++) {
+      const j = i + (rnd() * (slots.length - i) | 0), v = slots[j];
+      slots[j] = slots[i]; slots[i] = v;
+      if (v & 1) bot[v >> 1] = net; else top[v >> 1] = net;
+      free--;
+    }
+  }
+  const rank = new Float64Array(net + 1).map(() => rnd());
+  for (let c = 0; c < n; c++) if (top[c] && bot[c] && rank[top[c]] < rank[bot[c]]) { const t = top[c]; top[c] = bot[c]; bot[c] = t; }
+  return { top: Array.from(top), bot: Array.from(bot), nets: net };
+}
+
+// Nets, density, vertical constraint graph and the trunk pieces for both modes.
+function analyse(top, bot) {
+  const n = top.length, cols = new Map();
+  for (let c = 0; c < n; c++) for (const v of [top[c], bot[c]]) if (v) { if (!cols.has(v)) cols.set(v, []); const l = cols.get(v); if (l[l.length - 1] !== c) l.push(c); }
+  const count = new Map();
+  for (const v of top.concat(bot)) if (v) count.set(v, (count.get(v) || 0) + 1);
+  const nets = [...cols.keys()].sort((a, b) => a - b).filter(v => count.get(v) >= 2);   // a net with one terminal needs no wire
+  const span = new Map(nets.map(v => [v, [cols.get(v)[0], cols.get(v)[cols.get(v).length - 1]]]));
+  const diff = new Int32Array(n + 1);
+  for (const v of nets) { const [a, b] = span.get(v); diff[a]++; diff[b + 1]--; }
+  const density = [];
+  for (let c = 0, d = 0; c < n; c++) density.push(d += diff[c]);
+  const items = mode => {                                   // mode 0: whole nets, mode 1: split at every terminal column
+    const out = [];
+    for (const v of nets) {
+      const cs = cols.get(v);
+      if (mode === 0 || cs.length < 3) out.push({ net: v, l: cs[0], r: cs[cs.length - 1] });
+      else for (let i = 0; i + 1 < cs.length; i++) out.push({ net: v, l: cs[i], r: cs[i + 1] });
+    }
+    out.forEach((it, i) => it.id = i);
+    // vertical constraints: in column c the pieces of the top net that touch c lie above those of the bottom net
+    const touch = new Map(), above = out.map(() => new Set());
+    for (const it of out) for (const c of mode === 0 ? cols.get(it.net) : [it.l, it.r]) {   // the columns where a branch meets this piece
+      const key = c * 1e6 + it.net;
+      if (!touch.has(key)) touch.set(key, []);
+      if (!touch.get(key).includes(it.id)) touch.get(key).push(it.id);
+    }
+    for (let c = 0; c < n; c++) {
+      const a = top[c], b = bot[c];
+      if (!a || !b || a === b || !span.has(a) || !span.has(b)) continue;
+      for (const u of touch.get(c * 1e6 + a) || []) for (const w of touch.get(c * 1e6 + b) || []) above[u].add(w);
+    }
+    return { list: out, below: above.map(s => [...s]) };   // below[u] = pieces that must lie below u
+  };
+  return { n, top, bot, nets, cols, span, density, maxDensity: Math.max(0, ...density), items };
+}
+
+// Longest chain below each piece (pieces counted); null if the constraint graph has a cycle.
+function heights(P) {
+  const k = P.list.length, h = new Int32Array(k), state = new Uint8Array(k), order = [];
+  for (let s = 0; s < k; s++) {
+    if (state[s]) continue;
+    const stack = [[s, 0]];
+    state[s] = 1;
+    while (stack.length) {
+      const fr = stack[stack.length - 1], u = fr[0];
+      if (fr[1] < P.below[u].length) {
+        const w = P.below[u][fr[1]++];
+        if (state[w] === 1) return null;                    // back edge: cycle
+        if (!state[w]) { state[w] = 1; stack.push([w, 0]); }
+      } else { state[u] = 2; stack.pop(); let m = 0; for (const w of P.below[u]) m = Math.max(m, h[w]); h[u] = m + 1; order.push(u); }
+    }
+  }
+  return h;
+}
+
+// Track by track from the top. A piece may go on the current track only if every piece that must lie above it is
+// already on an earlier (higher) track. pick(available) chooses which of them share the track.
+function fillTracks(P, pick) {
+  const k = P.list.length, above = new Int32Array(k), placed = new Uint8Array(k), tracks = [];
+  for (let u = 0; u < k; u++) for (const w of P.below[u]) above[w]++;
+  let left = k;
+  while (left) {
+    const avail = [];
+    for (let u = 0; u < k; u++) if (!placed[u] && !above[u]) avail.push(u);
+    if (!avail.length) return null;                         // cycle
+    const chosen = pick(avail);
+    for (const u of chosen) placed[u] = 1;
+    for (const u of chosen) for (const w of P.below[u]) above[w]--;
+    left -= chosen.length;
+    tracks.push(chosen);
+  }
+  return tracks;                                            // tracks[0] = top track
+}
+const fits = (P, last, it) => !last || it.l > last.r || (it.l === last.r && it.net === last.net);
+function leftEdgePick(P) {                                  // classic: scan by left end, take whatever fits
+  return avail => {
+    const out = [];
+    let last = null;
+    for (const u of avail.sort((a, b) => P.list[a].l - P.list[b].l || P.list[a].r - P.list[b].r)) if (fits(P, last, P.list[u])) { out.push(u); last = P.list[u]; }
+    return out;
+  };
+}
+// Weighted interval scheduling: the set of compatible pieces with the largest total weight.
+function weightedPick(P, weight) {
+  return avail => {
+    const a = avail.slice().sort((x, y) => P.list[x].r - P.list[y].r || P.list[x].l - P.list[y].l), m = a.length;
+    const best = new Float64Array(m + 1), prev = new Int32Array(m), take = new Uint8Array(m + 1);
+    for (let i = 0; i < m; i++) {
+      const it = P.list[a[i]];
+      let lo = 0, hi = i;                                   // last j < i that ends before it starts
+      while (lo < hi) { const mid = (lo + hi) >> 1; if (fits(P, P.list[a[mid]], it)) lo = mid + 1; else hi = mid; }
+      let j = lo - 1;
+      while (j >= 0 && !fits(P, P.list[a[j]], it)) j--;
+      prev[i] = j;
+      const w = weight(a[i]) + (j >= 0 ? best[j + 1] : 0);
+      if (w > best[i]) { best[i + 1] = w; take[i + 1] = 1; } else best[i + 1] = best[i];
+    }
+    const out = [];
+    for (let i = m; i > 0;) if (take[i]) { out.push(a[i - 1]); i = prev[i - 1] + 1; } else i--;
+    return out;
+  };
+}
+
+// Exact minimum number of tracks for the given pieces (branch and bound, node limit). Returns tracks or null.
+function exact(P, h, lb, ub, limit) {
+  const k = P.list.length, order = [...Array(k).keys()].sort((a, b) => h[b] - h[a] || P.list[a].l - P.list[b].l);
+  const up = new Int32Array(k), aboveOf = P.list.map(() => []);
+  for (let u = 0; u < k; u++) for (const w of P.below[u]) aboveOf[w].push(u);
+  const depth = u => up[u] || (up[u] = 1 + Math.max(0, ...aboveOf[u].map(depth)));
+  for (let u = 0; u < k; u++) depth(u);
+  let nodes = 0;
+  for (let T = lb; T < ub; T++) {
+    const tr = new Int32Array(k), occ = Array.from({ length: T + 1 }, () => []);
+    const dfs = i => {
+      if (i === k) return true;
+      if (++nodes > limit) throw 0;
+      const u = order[i], it = P.list[u];
+      let lo = h[u], hi = T - up[u] + 1;
+      for (const w of P.below[u]) if (tr[w]) lo = Math.max(lo, tr[w] + 1);
+      for (const w of aboveOf[u]) if (tr[w]) hi = Math.min(hi, tr[w] - 1);
+      for (let t = lo; t <= hi; t++) {
+        if (occ[t].some(v => P.list[v].net !== it.net && P.list[v].l <= it.r && it.l <= P.list[v].r)) continue;
+        tr[u] = t; occ[t].push(u);
+        if (dfs(i + 1)) return true;
+        occ[t].pop(); tr[u] = 0;
+      }
+      return false;
+    };
+    try { if (dfs(0)) { const tracks = []; for (let t = T; t >= 1; t--) tracks.push(occ[t].slice()); return { tracks, nodes, proven: true }; } }
+    catch (e) { return { tracks: null, nodes, proven: false }; }
+  }
+  return { tracks: null, nodes, proven: true };             // nothing better than ub exists
+}
+
+// Wires of a routing: trunks, branches (vertical wires) and vias. Track numbers: 1 = bottom, T = top.
+function wires(A, P, tracks) {
+  const T = tracks.length, tr = new Int32Array(P.list.length);
+  tracks.forEach((ids, i) => { for (const u of ids) tr[u] = T - i; });
+  const trunks = P.list.map(it => ({ net: it.net, l: it.l, r: it.r, t: tr[it.id], order: T - tr[it.id] }));
+  const branches = [], at = new Map();
+  for (const tk of trunks) for (const c of A.cols.get(tk.net)) if (tk.l <= c && c <= tk.r) {
+    const key = c * 1e6 + tk.net;
+    if (!at.has(key)) at.set(key, new Set());
+    at.get(key).add(tk.t);
+  }
+  let vias = 0, doglegs = 0;
+  for (const v of A.nets) for (const c of A.cols.get(v)) {
+    const ts = [...(at.get(c * 1e6 + v) || [])], pts = ts.concat(A.top[c] === v ? [T + 1] : [], A.bot[c] === v ? [0] : []);
+    if (pts.length < 2) continue;
+    branches.push({ net: v, c, lo: Math.min(...pts), hi: Math.max(...pts), vias: ts });
+    vias += ts.length;
+    if (ts.length > 1) doglegs++;
+  }
+  let wireH = 0;
+  for (const tk of trunks) wireH += (tk.r - tk.l);
+  let wireV = 0;
+  for (const b of branches) wireV += (b.hi - b.lo);
+  const wireTotal = wireH + wireV;
+  return { T, trunks, branches, vias, doglegs, wireH, wireV, wireTotal };
+}
+
+// Independent check of a routing: same-layer wires of different nets never share a point; every terminal is reached.
+function verify(A, R) {
+  const { T } = R, H = new Map(), V = new Map();
+  const claim = (map, key, net, what) => { const o = map.get(key); if (o !== undefined && o !== net) throw new Error(`net ${net} and net ${o} overlap (${what})`); map.set(key, net); };
+  for (const tk of R.trunks) {
+    if (tk.t < 1 || tk.t > T) throw new Error("track out of range");
+    for (let c = tk.l; c <= tk.r; c++) claim(H, tk.t * 1e7 + c, tk.net, `track ${tk.t}, column ${c + 1}`);
+  }
+  for (const b of R.branches) for (let t = b.lo; t <= b.hi; t++) claim(V, t * 1e7 + b.c, b.net, `column ${b.c + 1}`);
+  for (let c = 0; c < A.n; c++) for (const [v, row] of [[A.top[c], T + 1], [A.bot[c], 0]])
+    if (v && A.span.has(v) && V.get(row * 1e7 + c) !== v) throw new Error(`terminal of net ${v} in column ${c + 1} is not connected`);
+  return true;
+}
+
+// The four algorithms. Each returns {name, tracks (top first), P, note} or {name, fail}.
+function makeRouter(top, bot) {
+  const A = analyse(top, bot), P0 = A.items(0), P1 = A.items(1), h0 = heights(P0), h1 = heights(P1);
+  const vcgLB = h0 ? Math.max(0, ...h0) : Infinity;
+  const done = (name, P, tracks, note) => tracks ? { name, P, tracks, note } : { name, fail: note };
+  const a1 = () => h0 ? done("A1 · Constrained left-edge", P0, fillTracks(P0, leftEdgePick(P0)), "no doglegs")
+                      : { name: "A1 · Constrained left-edge", fail: "vertical constraints form a cycle: needs doglegs" };
+  const a2 = () => h1 ? done("A2 · Dogleg left-edge", P1, fillTracks(P1, leftEdgePick(P1)), "nets split at their terminals")
+                      : { name: "A2 · Dogleg left-edge", fail: "cycle even after splitting nets: needs extra columns" };
+  // A3: track filling by weighted interval scheduling; weights mix length, chain length below and noise; restarts.
+  const step = (rnd, bestT) => {                          // one restart; returns a result only if it beats bestT tracks
+    const useDog = !h0 || (h1 && rnd() < 0.5), P = useDog ? P1 : P0, h = useDog ? h1 : h0;
+    if (!h) return null;
+    const a = rnd() * 2, b = 0.5 + rnd() * 4, noise = rnd() * 2, span = A.n || 1;
+    const tracks = fillTracks(P, weightedPick(P, u => 1 + a * (P.list[u].r - P.list[u].l + 1) / span * 10 + b * h[u] + noise * rnd()));
+    return tracks && tracks.length < bestT ? { name: "A3 · Weighted track filling", P, tracks, note: useDog ? "pieces may change track at a terminal" : "no doglegs" } : null;
+  };
+  // A4: exact branch and bound, without and with doglegs at terminals; proves the minimum for its piece model.
+  const a4 = (ub, limit) => {
+    let best = null, proven = true;
+    for (const [P, h, tag] of [[P0, h0, "no doglegs"], [P1, h1, "pieces may change track at a terminal"]]) {
+      if (!h) continue;
+      const r = exact(P, h, Math.max(A.maxDensity, Math.max(0, ...h)), best ? best.tracks.length : ub, limit);
+      if (r.tracks) best = { name: "A4 · Exact search", P, tracks: r.tracks, note: tag + ", optimal for this model" };
+      proven = proven && r.proven;
+      if (best && best.tracks.length === A.maxDensity) break;
+    }
+    const msg = !proven ? "node limit reached" : ub < Infinity ? "proved: nothing better than A1–A3 exists" : "no routing in this model: needs extra columns";
+    return best || { name: "A4 · Exact search", fail: msg, proven };
+  };
+  return { A, P0, P1, vcgLB, a1, a2, step, a4 };
+}
+
+</script>
+
+<script>
+// ---------- UI ----------
+const $ = id => document.getElementById(id), cv = $("cv"), ctx = cv.getContext("2d");
+let S = null, currentA = null, lastR = null, timer = null, running = 0, ROWS = [], OPT = null, zoom = 0, hover = null, pinned = null;
+let showM1 = true, showM2 = true, showVias = true, showDensity = true, colorMode = "net";
+const tick = () => new Promise(r => { const ch = new MessageChannel(); ch.port1.onmessage = r; ch.port2.postMessage(0); });
+const status = (msg, kind) => { $("status").textContent = msg; $("status").className = "status " + (kind || ""); };
+const parse = s => s.split(/[\s,;\[\]]+/).filter(Boolean).map(Number);
+const media = matchMedia("(prefers-color-scheme: dark)");
+const dark = () => document.documentElement.dataset.theme ? document.documentElement.dataset.theme === "dark" : media.matches;
+const PAL = ["#d6453d", "#2e86c1", "#27ae60", "#8e44ad", "#e67e22", "#b7950b", "#16a085", "#c2185b", "#5d6d7e", "#1f3a93"];
+const PALD = ["#ff6b5e", "#4fb3ff", "#3ccf7a", "#c08cf0", "#ff9f43", "#e3c13b", "#2ed3b7", "#ff5ea8", "#9fb0c6", "#7f9cff"];
+const hue = v => v <= PAL.length ? (dark() ? PALD : PAL)[v - 1] : `hsl(${(v * 137.508) % 360},${dark() ? "70%,62%" : `62%,${40 + (v * 7) % 14}%`})`;
+const css = k => getComputedStyle(document.documentElement).getPropertyValue(k).trim();
+const BTNS = ["route", "orig", "gen", "dice"], VIEW = ["play", "prev", "next", "step", "zout", "zfit", "zin", "svgBtn", "png", "csv"];
+const focusNet = () => hover ?? pinned;
+const swatch = v => `<i style="background:${hue(v)}"></i>`;
+
+document.querySelectorAll(".seg button[data-p]").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".seg button[data-p]").forEach(x => x.classList.toggle("on", x === b));
+  $("pManual").hidden = b.dataset.p !== "manual"; $("pRandom").hidden = b.dataset.p !== "random";
+});
+
+function showTable() {
+  const ok = ROWS.filter(r => r.W), best = ok.length ? Math.min(...ok.map(r => r.W.T)) : 0, worst = ok.length ? Math.max(...ok.map(r => r.W.T)) : 1;
+  $("tbl").tBodies[0].innerHTML = ROWS.map((r, i) => r.W
+    ? `<tr data-i="${i}" class="${r.W.T === best ? "best" : ""} ${S && S.row === i ? "sel" : ""}"><td>${r.name}${r.W.T === best ? '<span class="pill">tốt nhất</span>' : ""}</td>` +
+      `<td><span class="tk"><s style="width:${Math.round(10 + 60 * r.W.T / worst)}px"></s>${r.W.T}</span></td><td>${r.W.vias}</td><td>${r.W.doglegs}</td><td>${r.ms < 10 ? r.ms.toFixed(2) : Math.round(r.ms)}</td><td class="note">${r.note}</td></tr>`
+    : `<tr><td>${r.name}</td><td>–</td><td>–</td><td>–</td><td>${r.ms < 10 ? r.ms.toFixed(2) : Math.round(r.ms)}</td><td class="note">${r.fail}</td></tr>`).join("");
+  [...$("tbl").tBodies[0].rows].forEach(tr => tr.onclick = () => { if (tr.dataset.i !== undefined) show(+tr.dataset.i); });
+}
+
+async function runAll(top, bot, note = "") {
+  stop();
+  const my = ++running;
+  BTNS.forEach(b => $(b).disabled = true);
+  try {
+    if (top.length !== bot.length) throw new Error(`TOP có ${top.length} cột nhưng BOT có ${bot.length} cột.`);
+    if (!top.length || top.concat(bot).some(v => !Number.isInteger(v) || v < 0)) throw new Error("Nhãn net phải là số nguyên ≥ 0.");
+    status("Đang phân tích netlist…", "busy"); await tick();
+    const R = makeRouter(top, bot), A = currentA = R.A, budget = Math.max(0, +$("time").value) * 1000;
+    if (!A.nets.length) throw new Error("Không có net nào có từ 2 chân trở lên.");
+    $("netCard").hidden = false;
+    $("sN").textContent = A.n.toLocaleString("vi"); $("sNets").textContent = A.nets.length.toLocaleString("vi");
+    $("sD").textContent = A.maxDensity; $("sV").textContent = R.vcgLB === Infinity ? "có chu trình" : R.vcgLB + " net";
+    ROWS = []; OPT = null; S = null; clearView(true);
+    const add = (res, ms) => {
+      const row = Object.assign({ ms }, res);
+      if (!res.fail) { row.W = wires(A, res.P, res.tracks); verify(A, row.W); }
+      ROWS.push(row); return row;
+    };
+    let t = performance.now();
+    add(R.a1(), performance.now() - t);
+    t = performance.now();
+    add(R.a2(), performance.now() - t);
+    showTable();
+    const rnd = rng((+$("seed").value | 0) + 99);
+    const start = ROWS.filter(r => r.W).sort((a, b) => a.W.T - b.W.T || a.W.vias - b.W.vias)[0];   // A3 has to beat this
+    const row3 = start ? Object.assign({}, start, { note: start.note + " (no restart did better than A1/A2)" }) : { fail: "no routing found", ms: 0 };
+    let bestT = start ? start.W.T : Infinity, tries = 0;
+    ROWS.push(row3);
+    t = performance.now();
+    do {
+      const until = performance.now() + 40;
+      while (performance.now() < until && performance.now() - t < budget) {
+        tries++;
+        const r = R.step(rnd, bestT);
+        if (r) { bestT = r.tracks.length; Object.assign(row3, r, { fail: undefined, W: wires(A, r.P, r.tracks) }); verify(A, row3.W); row3.note = row3.W.doglegs ? "doglegs at terminals" : "no doglegs"; }
+      }
+      row3.ms = performance.now() - t; row3.name = `A3 · Weighted track filling, ${tries.toLocaleString("en")} tries`;
+      showTable();
+      status(`A3 đang chạy lặp… tốt nhất hiện tại ${bestT === Infinity ? "–" : bestT} track, còn ${Math.max(0, (budget - row3.ms) / 1000).toFixed(1)} s`, "busy");
+      await tick();
+    } while (performance.now() - t < budget && my === running);
+    if (my !== running) return;
+    status("A4: tìm kiếm chính xác để chứng minh tối ưu…", "busy"); await tick();
+    t = performance.now();
+    const ub = Math.min(...ROWS.filter(r => r.W).map(r => r.W.T), Infinity);
+    const a4 = add(R.a4(ub, A.n <= 200 ? 2e6 : 3e5), performance.now() - t);
+    const ok = ROWS.map((r, i) => [r, i]).filter(([r]) => r.W).sort((a, b) => a[0].W.T - b[0].W.T || a[0].W.vias - b[0].W.vias);
+    drawVCG(R);
+    if (!ok.length) { showTable(); clearView(true); status("Không định tuyến được: ràng buộc dọc tạo chu trình ngay cả khi tách net tại các chân. Cần thêm cột hoặc dogleg ở cột trống.", "err"); return; }
+    const T = ok[0][0].W.T;
+    OPT = { best: T, how: T === A.maxDensity ? "density" : a4.proven || (a4.W && a4.note.includes("optimal")) ? "proof" : null };
+    zoom = 0; pinned = null;
+    show(ok[0][1]);
+    status(note + `Xong: ${T} track với ${ok[0][0].name.split(",")[0]}. ` + (OPT.how === "density" ? "Bằng cận dưới mật độ nên là tối ưu." :
+      OPT.how === "proof" ? `A4 chứng minh không có lời giải ít track hơn (trunk nguyên net hoặc tách tại chân), dù cận dưới mật độ là ${A.maxDensity}.` :
+      `Cận dưới mật độ là ${A.maxDensity}; chưa chứng minh được là tối ưu.`) + " Mọi lời giải trong bảng đã được kiểm tra: không chập dây, mọi chân đều được nối.");
+  } catch (e) { clearView(); $("tbl").tBodies[0].innerHTML = ""; $("vcgCard").hidden = $("netCard").hidden = true; kpis(); status(e.message, "err"); }
+  finally { if (my === running) BTNS.forEach(b => $(b).disabled = false); }
+}
+
+function clearView(keepVcg) {
+  S = null; cv.width = cv.height = 0; cv.style.width = "600px"; cv.style.height = "60px";
+  VIEW.forEach(b => $(b).disabled = true);
+  $("stepLbl").textContent = "0 / 0 track"; $("narr").innerHTML = ""; $("legend").innerHTML = ""; $("algName").textContent = "";
+  if (!keepVcg) $("vcgCard").hidden = true;
+  $("inspCard").hidden = true;
+  kpis();
+}
+
+function kpis() {
+  const W = S && S.W, A = S && S.A, set = (id, v, badge, cls) => { $(id).textContent = v; $(id + "b").textContent = badge; $(id + "b").className = cls || ""; };
+  if (!W) { for (const k of ["kT", "kV", "kWL", "kD", "kG"]) set(k, "–", "–"); return; }
+  const gap = W.T - OPT.best;
+  set("kT", W.T, gap > 0 ? `+${gap} so với tốt nhất` : OPT.how === "density" ? "tối ưu · bằng cận dưới" : OPT.how === "proof" ? "tối ưu · A4 chứng minh" : "chưa chứng minh tối ưu",
+    gap > 0 ? "warn" : OPT.how ? "good" : "warn");
+  const nv = A.nets.reduce((s, v) => s + A.cols.get(v).length, 0);     // at least one via per terminal column of a net
+  set("kV", W.vias.toLocaleString("vi"), W.vias <= nv ? "tối thiểu: 1 via / chân" : `cận dưới ${nv.toLocaleString("vi")}`, W.vias <= nv ? "good" : "");
+  const twl = W.wireTotal != null ? W.wireTotal : (W.wireH + W.wireV);
+  set("kWL", twl.toLocaleString("vi"), `M1: ${W.wireH} · M2: ${W.wireV}`, "good");
+  set("kD", A.maxDensity, "số net lớn nhất qua 1 cột");
+  set("kG", W.doglegs, W.doglegs ? "net bị tách tại chân" : "mỗi net 1 trunk", W.doglegs ? "" : "good");
+}
+
+function show(i) {
+  stop();
+  const row = ROWS[i], W = row.W;
+  S = { A: currentA, n: currentA.n, W, row: i, T: W.T, k: W.T };
+  VIEW.forEach(b => $(b).disabled = false);
+  $("step").max = W.T; $("step").value = W.T;
+  $("algName").textContent = "· " + row.name.split(",")[0];
+  legend();
+  showTable(); kpis(); layout();
+  updateInspector(focusNet());
+}
+
+function legend() {
+  const nets = S.A.nets;
+  $("legend").innerHTML = nets.length > 60 ? "" : nets.map(v => `<button class="chip${pinned === v ? " on" : ""}" data-net="${v}">${swatch(v)}net ${v}</button>`).join("");
+  $("legend").querySelectorAll(".chip").forEach(b => {
+    const v = +b.dataset.net;
+    b.onmouseenter = () => setHover(v); b.onmouseleave = () => setHover(null);
+    b.onclick = () => pinNet(v);
+  });
+}
+
+function pinNet(v) {
+  pinned = pinned === v ? null : v;
+  if (S) legend();
+  redraw();
+  updateInspector(focusNet());
+}
+
+function layout() {                                                   // size the canvas for the current zoom
+  const { n, T } = S, avail = Math.max(280, $("wrap").clientWidth - 2);
+  const fit = Math.min(64, (avail - 92) / n), cap = Math.min(64, 30000 / n);
+  const cw = Math.min(cap, fit * 2 ** zoom), lab = cw >= 16, small = cw >= 7;
+  const rh = Math.max(18, Math.min(48, Math.max(cw, 26))), pad = lab ? 76 : 44, top = lab ? 40 : 14, dens = 30;
+  Object.assign(S, { cw, rh, pad, top, lab, small, dens, full: cw >= Math.min(2, cap) });   // full: branches and vias are drawn
+  const W = pad + n * cw + 16, H = top + (T + 1) * rh + (lab ? 34 : 14) + dens + 10;
+  const dpr = Math.min(devicePixelRatio || 1, 32000 / W, 32000 / H);
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.width = W + "px"; cv.style.height = H + "px";
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  $("zin").disabled = cw >= cap - 1e-9; $("zout").disabled = zoom <= 0; $("zfit").disabled = zoom === 0;
+  draw(S.k);
+}
+const X = c => S.pad + c * S.cw + S.cw / 2, Y = t => S.top + (S.T + 1 - t) * S.rh;
+
+function draw(k) {                                          // first k tracks from the top, with the branches they need
+  S.k = k;
+  const { A, W, n, T, cw, rh, pad, lab, small, full } = S, cssW = parseFloat(cv.style.width), cssH = parseFloat(cv.style.height);
+  const C = { bg: css("--cv"), grid: css("--cv-grid"), rail: css("--cv-rail"), via: css("--cv-via"), lab: css("--cv-lab"), band: css("--cv-band"), d1: css("--d1"), d2: css("--d2") };
+  // dense view (< 7 px per column): thick trunks, faint 1 px branches, no vias, so the routing itself stays readable
+  const lw = !full ? 6 : Math.max(3, Math.min(6, cw / 7)), f = focusNet(), alpha = v => f == null || v === f ? 1 : 0.13;
+  const font = (w, s) => `${w} ${s}px "Be Vietnam Pro",system-ui,sans-serif`;
+  ctx.fillStyle = C.bg; ctx.fillRect(0, 0, cssW, cssH);
+  const fresh = k >= 1 && (timer || k < T) ? T - k + 1 : 0;                    // the track just filled
+  if (fresh) { ctx.fillStyle = C.band; ctx.fillRect(pad - 6, Y(fresh) - rh / 2, cssW - pad, rh); }
+  ctx.textBaseline = "middle";
+  for (let t = 1; t <= T; t++) {
+    ctx.strokeStyle = C.grid; ctx.lineWidth = 1; ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(pad - 4, Y(t)); ctx.lineTo(cssW - 6, Y(t)); ctx.stroke(); ctx.setLineDash([]);
+    if (rh >= 16) { ctx.fillStyle = t === fresh ? css("--accent") : C.lab; ctx.textAlign = "left"; ctx.font = font(t === fresh ? 700 : 500, 12); ctx.fillText(lab ? "Track " + t : "T" + t, 8, Y(t)); }
+  }
+  ctx.strokeStyle = C.rail; ctx.lineWidth = 2;
+  for (const t of [0, T + 1]) { ctx.beginPath(); ctx.moveTo(pad - 4, Y(t)); ctx.lineTo(cssW - 6, Y(t)); ctx.stroke(); }
+  const shown = tk => tk.order < k, seen = new Set(W.trunks.filter(shown).map(tk => tk.t));
+  const ok = b => b.vias.every(t => seen.has(t));
+  ctx.lineCap = "round";
+  if (showM2 && full) for (const b of W.branches) if (ok(b)) {                      // too dense to read below 2 px per column: trunks only
+    const col = colorMode === "layer" ? (dark() ? "#ff7843" : "#ea580c") : hue(b.net);
+    ctx.globalAlpha = alpha(b.net) * (small ? 1 : 0.35); ctx.strokeStyle = col; ctx.lineWidth = small ? Math.max(1, lw * 0.6) : 1;
+    ctx.beginPath(); ctx.moveTo(X(b.c), Y(b.lo)); ctx.lineTo(X(b.c), Y(b.hi)); ctx.stroke();
+  }
+  if (showM1) for (const tk of W.trunks) if (shown(tk)) {
+    const col = colorMode === "layer" ? (dark() ? "#4f8fff" : "#2563eb") : hue(tk.net);
+    ctx.globalAlpha = alpha(tk.net); ctx.strokeStyle = col; ctx.lineWidth = f === tk.net ? lw * 1.5 : lw;
+    const e = tk.l === tk.r ? cw / 4 : 0;
+    ctx.beginPath(); ctx.moveTo(X(tk.l) - e, Y(tk.t)); ctx.lineTo(X(tk.r) + e, Y(tk.t)); ctx.stroke();
+  }
+  if (showVias && small) {
+    const vs = Math.max(1.5, Math.min(6, cw / 7));
+    ctx.fillStyle = C.via;
+    for (const b of W.branches) if (ok(b)) {
+      ctx.globalAlpha = alpha(b.net);
+      for (const t of b.vias) {
+        ctx.fillRect(X(b.c) - vs, Y(t) - vs, 2 * vs, 2 * vs);
+        if (vs >= 3.5) {
+          ctx.strokeStyle = C.bg; ctx.lineWidth = 1;
+          ctx.strokeRect(X(b.c) - vs + 0.5, Y(t) - vs + 0.5, 2 * vs - 1, 2 * vs - 1);
+        }
+      }
+    }
+  }
+  ctx.globalAlpha = 1; ctx.lineCap = "butt";
+  if (small) {
+    ctx.textAlign = "center"; ctx.font = font(700, Math.min(15, Math.max(9, cw * 0.36)));
+    for (let c = 0; c < n; c++) for (const [v, t, dy] of [[A.top[c], T + 1, -17], [A.bot[c], 0, 19]]) {
+      ctx.globalAlpha = v ? alpha(v) : 1;
+      ctx.fillStyle = C.bg; ctx.strokeStyle = C.rail; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(X(c), Y(t), Math.min(6, cw / 5), 0, 7); ctx.fill(); ctx.stroke();
+      if (lab && v) {
+        ctx.fillStyle = colorMode === "layer" ? (dark() ? "#ff7843" : "#ea580c") : hue(v);
+        ctx.fillText(v, X(c), Y(t) + dy);
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+  ctx.fillStyle = C.lab; ctx.font = font(700, 11); ctx.textAlign = "left";
+  ctx.fillText("TOP", 8, Y(T + 1)); ctx.fillText("BOT", 8, Y(0));
+  if (showDensity) {
+    const by = cssH - S.dens - 6, md = Math.max(1, A.maxDensity);       // density strip under the channel
+    for (let c = 0; c < n; c++) {
+      const h = A.density[c] / md * S.dens;
+      ctx.fillStyle = A.density[c] === A.maxDensity ? C.d2 : C.d1;
+      ctx.fillRect(pad + c * cw + (cw > 4 ? 1 : 0), by + S.dens - h, Math.max(cw > 1 ? 1 : cw, cw - (cw > 4 ? 2 : 0)), h);
+      if (lab && cw >= 22) { ctx.fillStyle = C.bg; ctx.font = font(700, 10.5); ctx.textAlign = "center"; if (h > 13) ctx.fillText(A.density[c], X(c), by + S.dens - 8); }
+    }
+    ctx.fillStyle = C.lab; ctx.font = font(500, 11); ctx.textAlign = "left"; ctx.fillText(lab ? "Mật độ" : "Mđ", 8, by + S.dens / 2);
+  }
+  $("stepLbl").textContent = `${k} / ${T} track`;
+  $("cvHint").firstChild.textContent = full ? "Rê chuột lên kênh để xem net, cột, track · bấm một net ở chú thích để giữ nổi bật · " : "Kênh quá dài nên chỉ vẽ trunk; bấm + để phóng to xem branch và via · ";
+  narrate(k);
+}
+
+function narrate(k) {
+  const { W, T } = S;
+  if (k === 0) { $("narr").innerHTML = `<span>Kênh trống. Bấm <b>▶ Phát</b> để đặt từng track, từ trên xuống.</span>`; return; }
+  const t = T - k + 1, on = [...new Set(W.trunks.filter(tk => tk.t === t).sort((a, b) => a.l - b.l).map(tk => tk.net))];
+  const list = on.length > 14 ? on.slice(0, 14).map(v => `<span class="tag">${swatch(v)}${v}</span>`).join("") + `<span>… và ${on.length - 14} net khác</span>` : on.map(v => `<span class="tag">${swatch(v)}net ${v}</span>`).join("");
+  $("narr").innerHTML = `<span>Bước ${k}/${T} · <b>Track ${t}</b> nhận</span>${list}` + (k === T ? `<span style="color:var(--good)">✓ Xong, mọi chân đã được nối.</span>` : "");
+}
+
+function updateInspector(v) {
+  const card = $("inspCard");
+  if (!S || v == null) {
+    if (!pinned) card.hidden = true;
+    return;
+  }
+  const net = v;
+  card.hidden = false;
+  $("inspNetId").textContent = `· Net ${net}`;
+  const { A, W } = S;
+  const sp = A.span.get(net);
+  if (!sp) { card.hidden = true; return; }
+  const topPins = [], botPins = [];
+  for (let c = 0; c < A.n; c++) {
+    if (A.top[c] === net) topPins.push(c + 1);
+    if (A.bot[c] === net) botPins.push(c + 1);
+  }
+  const myTrunks = W.trunks.filter(tk => tk.net === net);
+  const myBranches = W.branches.filter(b => b.net === net);
+  const myTracks = [...new Set(myTrunks.map(tk => "T" + tk.t))].sort().join(", ") || "–";
+  const wH = myTrunks.reduce((s, tk) => s + (tk.r - tk.l), 0);
+  const wV = myBranches.reduce((s, b) => s + (b.hi - b.lo), 0);
+  const myVias = myBranches.reduce((s, b) => s + b.vias.length, 0);
+
+  // Horizontal conflicts (nets that overlap in columns)
+  const overlaps = [];
+  for (const other of A.nets) {
+    if (other === net) continue;
+    const osp = A.span.get(other);
+    if (!(osp[1] < sp[0] || osp[0] > sp[1])) overlaps.push(other);
+  }
+
+  // Vertical constraints (from VCG)
+  const P = lastR ? lastR.P0 : S.A.items(0);
+  const mustAbove = new Set(), mustBelow = new Set();
+  P.list.forEach((it, u) => {
+    if (it.net === net) {
+      for (const w of P.below[u]) mustAbove.add(P.list[w].net);
+    } else {
+      for (const w of P.below[u]) if (P.list[w].net === net) mustBelow.add(it.net);
+    }
+  });
+
+  const chipList = (setOrArr) => {
+    const arr = Array.isArray(setOrArr) ? setOrArr : [...setOrArr];
+    if (!arr.length) return `<span style="color:var(--mute);font-size:12px">Không có</span>`;
+    return arr.map(n => `<span class="tag" style="cursor:pointer" onclick="pinNet(${n})">${swatch(n)}net ${n}</span>`).join("");
+  };
+
+  $("inspBody").innerHTML = `
+    <div class="insp-row"><span class="insp-lbl">Phạm vi cột</span><span class="insp-val">Cột ${sp[0] + 1} → ${sp[1] + 1} (${sp[1] - sp[0]} ô)</span></div>
+    <div class="insp-row"><span class="insp-lbl">Chân cắm</span><span class="insp-val">${topPins.length ? "TOP: " + topPins.join(", ") : ""} ${botPins.length ? "BOT: " + botPins.join(", ") : ""}</span></div>
+    <div class="insp-row"><span class="insp-lbl">Track phân bổ</span><span class="insp-val" style="color:var(--accent)">${myTracks}</span></div>
+    <div class="insp-row"><span class="insp-lbl">Chiều dài dây</span><span class="insp-val">${wH + wV} (M1: ${wH}, M2: ${wV})</span></div>
+    <div class="insp-row"><span class="insp-lbl">Số via</span><span class="insp-val">${myVias}</span></div>
+    <div class="insp-block">
+      <div class="insp-title">Xung đột ngang (${overlaps.length} net trùng cột):</div>
+      <div class="badge-list">${chipList(overlaps)}</div>
+    </div>
+    <div class="insp-block">
+      <div class="insp-title">Ràng buộc dọc (VCG):</div>
+      <div style="font-size:12px;color:var(--mute);margin-bottom:2px">Phải ở TRÊN:</div>
+      <div class="badge-list">${chipList(mustAbove)}</div>
+      <div style="font-size:12px;color:var(--mute);margin-top:6px;margin-bottom:2px">Phải ở DƯỚI:</div>
+      <div class="badge-list">${chipList(mustBelow)}</div>
+    </div>
+  `;
+}
+
+function drawVCG(R) {
+  const card = $("vcgCard"), svg = $("vcg"), P = R.P0, h = heights(P), A = R.A;
+  lastR = R;
+  if (A.nets.length > 40) { card.hidden = true; return; }
+  card.hidden = false;
+  const lv = h || P.list.map(() => 1), maxLv = Math.max(...lv), by = {}, Wd = 320, gap = 58, r = 14;
+  P.list.forEach((it, u) => (by[lv[u]] = by[lv[u]] || []).push(u));
+  const widest = Math.max(...Object.values(by).map(a => a.length)), Wv = Math.max(Wd, widest * 2.4 * r + 20), Hd = gap * (maxLv - 1) + 2 * r + 24, pos = [];
+  for (const L in by) by[L].sort((a, b) => P.list[a].l - P.list[b].l).forEach((u, j, arr) => pos[u] = [Wv * (j + 1) / (arr.length + 1), r + 12 + (maxLv - L) * gap]);
+  const ink = css("--mute");
+  let out = `<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="${ink}"/></marker></defs>`;
+  P.list.forEach((it, u) => P.below[u].forEach(w => {
+    const [x1, y1] = pos[u], [x2, y2] = pos[w], d = Math.hypot(x2 - x1, y2 - y1), k = (r + 2) / d;
+    out += `<line class="e" data-a="${it.net}" data-b="${P.list[w].net}" x1="${x1 + (x2 - x1) * k}" y1="${y1 + (y2 - y1) * k}" x2="${x2 - (x2 - x1) * k}" y2="${y2 - (y2 - y1) * k}" stroke="${ink}" stroke-width="1.4" marker-end="url(#ar)"/>`;
+  }));
+  P.list.forEach((it, u) => out += `<g class="n" data-net="${it.net}"><circle cx="${pos[u][0]}" cy="${pos[u][1]}" r="${r}" fill="${hue(it.net)}"/><text x="${pos[u][0]}" y="${pos[u][1] + 4.5}" text-anchor="middle" fill="#fff" font-weight="800" font-size="13" font-family="Be Vietnam Pro,system-ui">${it.net}</text></g>`);
+  svg.setAttribute("viewBox", `0 0 ${Wv} ${Hd + (h ? 0 : 20)}`);
+  svg.innerHTML = out + (h ? "" : `<text x="6" y="${Hd + 12}" fill="${css("--bad")}" font-size="12" font-weight="700">Có chu trình: cần dogleg</text>`);
+  svg.querySelectorAll(".n").forEach(g => { const v = +g.dataset.net; g.onmouseenter = () => setHover(v); g.onmouseleave = () => setHover(null); g.onclick = () => pinNet(v); });
+  syncVCG();
+}
+function syncVCG() {
+  const f = focusNet(), svg = $("vcg");
+  svg.classList.toggle("f", f != null);
+  svg.querySelectorAll(".n").forEach(g => g.classList.toggle("on", +g.dataset.net === f));
+  svg.querySelectorAll(".e").forEach(e => e.classList.toggle("on", +e.dataset.a === f || +e.dataset.b === f));
+}
+function setHover(v) { if (hover === v) return; hover = v; redraw(); updateInspector(focusNet()); }
+function redraw() { if (S) draw(S.k); syncVCG(); }
+
+function stop() { if (timer) { clearInterval(timer); timer = null; $("play").textContent = "▶ Phát"; if (S) draw(S.k); } }
+function go(k) { stop(); k = Math.max(0, Math.min(S.T, k)); $("step").value = k; draw(k); }
+$("play").onclick = () => {
+  if (timer) return stop();
+  let k = S.k >= S.T ? 0 : S.k;
+  $("play").textContent = "⏸ Dừng"; $("step").value = k; draw(k);
+  timer = setInterval(() => { k = Math.min(S.T, k + 1); $("step").value = k; draw(k); if (k >= S.T) stop(); }, S.T > 30 ? 150 : 900);
+};
+$("prev").onclick = () => go(S.k - 1);
+$("next").onclick = () => go(S.k + 1);
+$("step").oninput = e => { stop(); draw(+e.target.value); };
+$("zin").onclick = () => { zoom++; layout(); };
+$("zout").onclick = () => { zoom = Math.max(0, zoom - 1); layout(); };
+$("zfit").onclick = () => { zoom = 0; layout(); };
+addEventListener("resize", () => { if (S && zoom === 0) layout(); });
+addEventListener("keydown", e => {
+  if (!S || e.target.closest("input") || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === "ArrowLeft") { e.preventDefault(); go(S.k - 1); }
+  else if (e.key === "ArrowRight") { e.preventDefault(); go(S.k + 1); }
+  else if (e.key === " " && !e.target.closest("button")) { e.preventDefault(); $("play").click(); }
+});
+$("theme").onclick = () => { document.documentElement.dataset.theme = dark() ? "light" : "dark"; retheme(); };
+media.addEventListener("change", () => retheme());
+function retheme() { if (S) { legend(); draw(S.k); narrate(S.k); } if (lastR) drawVCG(lastR); updateInspector(focusNet()); }
+
+$("chkM1").onchange = e => { showM1 = e.target.checked; if (S) draw(S.k); };
+$("chkM2").onchange = e => { showM2 = e.target.checked; if (S) draw(S.k); };
+$("chkVias").onchange = e => { showVias = e.target.checked; if (S) draw(S.k); };
+$("chkDensity").onchange = e => { showDensity = e.target.checked; if (S) draw(S.k); };
+$("colNet").onclick = () => { colorMode = "net"; $("colNet").classList.add("on"); $("colLayer").classList.remove("on"); if (S) draw(S.k); };
+$("colLayer").onclick = () => { colorMode = "layer"; $("colLayer").classList.add("on"); $("colNet").classList.remove("on"); if (S) draw(S.k); };
+
+$("route").onclick = () => runAll(parse($("top").value), parse($("bot").value));
+$("orig").onclick = () => { $("top").value = ORIGINAL.top.join(", "); $("bot").value = ORIGINAL.bot.join(", "); runAll(ORIGINAL.top, ORIGINAL.bot); };
+for (const id of ["top", "bot"]) $(id).onkeydown = e => { if (e.key === "Enter") $("route").click(); };
+const gen = () => {
+  const want = +$("nets").value | 0, mt = Math.max(2, +$("maxTerm").value | 0), ms = Math.max(1, +$("maxSpan").value | 0), fill = Math.min(1, Math.max(0.1, +$("fill").value / 100));
+  if (!(want >= 1 && want <= 5000)) return status("Số net phải từ 1 đến 5000.", "err");
+  const auto = $("n").value.trim() === "", k = Math.min(mt, 2 * (ms + 1));     // k: most terminals a net can get
+  const n = auto ? Math.min(20000, Math.max(2, Math.ceil(want * (2 + k) / 2 / (2 * fill) * 1.15))) : +$("n").value | 0;
+  if (!(n >= 2 && n <= 20000)) return status("Số cột phải từ 2 đến 20000 (hoặc để trống để tự tính).", "err");
+  const g = generate(n, +$("seed").value | 0, mt, ms, fill, want);
+  $("top").value = n <= 400 ? g.top.join(", ") : `(netlist ngẫu nhiên ${n} cột – tải CSV để xem)`;
+  $("bot").value = n <= 400 ? g.bot.join(", ") : "";
+  runAll(g.top, g.bot, (g.nets < want ? `Chỉ đặt được ${g.nets}/${want} net vì ${n} cột đã đầy chân (để trống ô Số cột để tự tính). ` : "") +
+    `Netlist ngẫu nhiên: ${g.nets} net trên ${n} cột${auto ? " (tự tính)" : ""}, seed ${+$("seed").value | 0}. `);
+};
+$("gen").onclick = gen;
+$("dice").onclick = () => { $("seed").value = Math.random() * 1e6 | 0; gen(); };
+const save = (blob, name) => { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };
+$("csv").onclick = () => {
+  const { A, W } = S, text = "net,from_col,to_col,track\n" + W.trunks.map(tk => `${tk.net},${tk.l + 1},${tk.r + 1},${tk.t}`).join("\n") +
+    "\n\ncolumn,top,bot\n" + A.top.map((v, c) => `${c + 1},${v},${A.bot[c]}`).join("\n") + "\n";
+  save(new Blob([text], { type: "text/csv" }), "routing.csv");
+};
+$("png").onclick = () => cv.toBlob(b => save(b, "routing.png"));
+
+function exportSVG() {
+  if (!S || !S.W) return;
+  const { A, W, n, T, cw, rh, pad, lab, small, full } = S;
+  const cssW = parseFloat(cv.style.width), cssH = parseFloat(cv.style.height);
+  const isDark = dark();
+  const bg = isDark ? "#151924" : "#fbfbfd";
+  const rail = isDark ? "#c4cde3" : "#14213d";
+  const grid = isDark ? "#2a3040" : "#dfe3ec";
+  const labCol = isDark ? "#98a1b5" : "#6b7280";
+  const viaCol = isDark ? "#f2f4fa" : "#151a24";
+
+  let svg = `<?xml version="1.0" encoding="UTF-8"?>\n`;
+  svg += `<svg xmlns="http://www.w3.org/2000/svg" width="${cssW}" height="${cssH}" viewBox="0 0 ${cssW} ${cssH}" style="font-family:'Be Vietnam Pro',system-ui,sans-serif;">\n`;
+  svg += `<rect width="100%" height="100%" fill="${bg}"/>\n`;
+
+  // Grid dashed lines & track labels
+  for (let t = 1; t <= T; t++) {
+    svg += `<line x1="${pad - 4}" y1="${Y(t)}" x2="${cssW - 6}" y2="${Y(t)}" stroke="${grid}" stroke-dasharray="4,4" stroke-width="1"/>\n`;
+    svg += `<text x="8" y="${Y(t) + 4}" fill="${labCol}" font-size="12" font-weight="500">${lab ? "Track " + t : "T" + t}</text>\n`;
+  }
+  // Rails TOP & BOT
+  for (const t of [0, T + 1]) {
+    svg += `<line x1="${pad - 4}" y1="${Y(t)}" x2="${cssW - 6}" y2="${Y(t)}" stroke="${rail}" stroke-width="2"/>\n`;
+  }
+  svg += `<text x="8" y="${Y(T + 1) + 4}" fill="${labCol}" font-size="11" font-weight="700">TOP</text>\n`;
+  svg += `<text x="8" y="${Y(0) + 4}" fill="${labCol}" font-size="11" font-weight="700">BOT</text>\n`;
+
+  const lw = !full ? 6 : Math.max(3, Math.min(6, cw / 7));
+  const vis = tk => tk.order < S.k;
+  const seen = new Set(W.trunks.filter(vis).map(tk => tk.t));
+  const ok = b => b.vias.every(t => seen.has(t));
+
+  // Branches (M2)
+  if (showM2) {
+    for (const b of W.branches) if (ok(b)) {
+      const col = colorMode === "layer" ? (isDark ? "#ff7843" : "#ea580c") : hue(b.net);
+      svg += `<line x1="${X(b.c)}" y1="${Y(b.lo)}" x2="${X(b.c)}" y2="${Y(b.hi)}" stroke="${col}" stroke-width="${Math.max(1, lw * 0.6)}" stroke-linecap="round"/>\n`;
+    }
+  }
+
+  // Trunks (M1)
+  if (showM1) {
+    for (const tk of W.trunks) if (vis(tk)) {
+      const col = colorMode === "layer" ? (isDark ? "#4f8fff" : "#2563eb") : hue(tk.net);
+      const e = tk.l === tk.r ? cw / 4 : 0;
+      svg += `<line x1="${X(tk.l) - e}" y1="${Y(tk.t)}" x2="${X(tk.r) + e}" y2="${Y(tk.t)}" stroke="${col}" stroke-width="${lw}" stroke-linecap="round"/>\n`;
+    }
+  }
+
+  // Vias
+  if (showVias) {
+    const vs = Math.max(2, Math.min(6, cw / 7));
+    for (const b of W.branches) if (ok(b)) {
+      for (const t of b.vias) {
+        svg += `<rect x="${X(b.c) - vs}" y="${Y(t) - vs}" width="${2 * vs}" height="${2 * vs}" fill="${viaCol}" stroke="${bg}" stroke-width="0.8"/>\n`;
+      }
+    }
+  }
+
+  // Pins / Terminals
+  for (let c = 0; c < n; c++) {
+    for (const [v, t, dy] of [[A.top[c], T + 1, -17], [A.bot[c], 0, 19]]) {
+      svg += `<circle cx="${X(c)}" cy="${Y(t)}" r="${Math.min(6, cw / 5)}" fill="${bg}" stroke="${rail}" stroke-width="1.6"/>\n`;
+      if (lab && v) {
+        svg += `<text x="${X(c)}" y="${Y(t) + dy + 4}" fill="${colorMode === "layer" ? (isDark ? "#ff7843" : "#ea580c") : hue(v)}" font-size="${Math.min(15, Math.max(9, cw * 0.36))}" font-weight="700" text-anchor="middle">${v}</text>\n`;
+      }
+    }
+  }
+
+  // Density strip
+  if (showDensity) {
+    const by = cssH - S.dens - 6, md = Math.max(1, A.maxDensity);
+    const d1 = isDark ? "#3d5d93" : "#9dbbe8", d2 = isDark ? "#f0a050" : "#e07a2e";
+    for (let c = 0; c < n; c++) {
+      const h = A.density[c] / md * S.dens;
+      const col = A.density[c] === A.maxDensity ? d2 : d1;
+      svg += `<rect x="${pad + c * cw + (cw > 4 ? 1 : 0)}" y="${by + S.dens - h}" width="${Math.max(cw > 1 ? 1 : cw, cw - (cw > 4 ? 2 : 0))}" height="${h}" fill="${col}"/>\n`;
+      if (lab && cw >= 22 && h > 13) {
+        svg += `<text x="${X(c)}" y="${by + S.dens - 4}" fill="${bg}" font-size="10.5" font-weight="700" text-anchor="middle">${A.density[c]}</text>\n`;
+      }
+    }
+  }
+
+  svg += `</svg>`;
+  save(new Blob([svg], { type: "image/svg+xml;charset=utf-8" }), "routing.svg");
+}
+$("svgBtn").onclick = exportSVG;
+
+const tip = $("tip");
+cv.onpointerleave = () => { tip.hidden = true; setHover(null); };
+cv.onpointermove = cv.onpointerdown = e => {
+  if (!S) return;
+  const r = cv.getBoundingClientRect(), px = (e.clientX - r.left) * parseFloat(cv.style.width) / r.width, py = (e.clientY - r.top) * parseFloat(cv.style.height) / r.height;
+  const c = Math.floor((px - S.pad) / S.cw), t = Math.round(S.T + 1 - (py - S.top) / S.rh);
+  if (c < 0 || c >= S.n || t < 0 || t > S.T + 1) { tip.hidden = true; setHover(null); return; }
+  const vis = tk => tk.order < S.k;
+  const tk = S.W.trunks.find(q => vis(q) && q.t === t && q.l <= c && c <= q.r), br = S.W.branches.find(b => b.c === c && b.lo <= t && t <= b.hi);
+  const pin = t === S.T + 1 ? S.A.top[c] : t === 0 ? S.A.bot[c] : 0, net = tk ? tk.net : br ? br.net : pin || null;
+  const where = t === 0 ? "chân dưới" : t === S.T + 1 ? "chân trên" : "track " + t;
+  tip.innerHTML = `<b>Cột ${c + 1}</b> · ${where} · mật độ ${S.A.density[c]}` +
+    (net ? `<br><i style="display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;background:${hue(net)}"></i><b>Net ${net}</b>: cột ${S.A.span.get(net)[0] + 1}–${S.A.span.get(net)[1] + 1}` : "") +
+    (tk ? `<br>Trunk trên track ${tk.t}, cột ${tk.l + 1}–${tk.r + 1}` : "") + (br && br.vias.length ? `<br>Via ở track ${br.vias.join(", ")}` : "");
+  tip.hidden = false;
+  const x = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8), y = e.clientY + 16 + tip.offsetHeight > innerHeight ? e.clientY - tip.offsetHeight - 10 : e.clientY + 16;
+  tip.style.left = x + "px"; tip.style.top = y + "px";
+  setHover(net);
+};
+$("orig").click();
+</script>
+</body>
+</html>
